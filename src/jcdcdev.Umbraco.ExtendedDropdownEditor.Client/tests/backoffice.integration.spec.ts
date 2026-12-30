@@ -1,7 +1,34 @@
-import { expect, test, type Page } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 
 const adminEmail = "admin@example.com";
 const adminPassword = "1234567890";
+const screenshotsDir = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "..",
+    "test-results",
+    "screenshots"
+);
+
+async function attachScreenshot(testInfo: TestInfo, name: string, filePath: string) {
+    await testInfo.attach(name, { path: filePath, contentType: "image/png" });
+}
+
+async function capturePageScreenshot(page: Page, testInfo: TestInfo, name: string) {
+    await mkdir(screenshotsDir, { recursive: true });
+    const filePath = path.join(screenshotsDir, `${name}.png`);
+    await page.screenshot({ path: filePath, fullPage: true });
+    await attachScreenshot(testInfo, name, filePath);
+}
+
+async function captureElementScreenshot(locator: Locator, testInfo: TestInfo, name: string) {
+    await mkdir(screenshotsDir, { recursive: true });
+    const filePath = path.join(screenshotsDir, `${name}.png`);
+    await locator.screenshot({ path: filePath });
+    await attachScreenshot(testInfo, name, filePath);
+}
 
 async function loginAndOpenHome(page: Page) {
     await page.goto("/umbraco");
@@ -16,7 +43,7 @@ async function loginAndOpenHome(page: Page) {
     await expect(page.locator("umb-property-editor-ui-extended-dropdown")).toHaveCount(2);
 }
 
-test("backoffice loads single and multiple extended dropdown editors", async ({ page }) => {
+test("backoffice loads single and multiple extended dropdown editors", async ({ page }, testInfo) => {
     await loginAndOpenHome(page);
 
     const multipleWrapper = page
@@ -47,9 +74,14 @@ test("backoffice loads single and multiple extended dropdown editors", async ({ 
     await expect(singleInput).toHaveCount(1);
     await expect(singleInput).toHaveJSProperty("value", "Potato");
     await expect(singleWrapper).toHaveJSProperty("value", ["Potato"]);
+
+    await multipleWrapper.scrollIntoViewIfNeeded();
+    await capturePageScreenshot(page, testInfo, "backoffice-home-content");
+    await captureElementScreenshot(multipleWrapper, testInfo, "extended-dropdown-multiple");
+    await captureElementScreenshot(singleWrapper, testInfo, "extended-dropdown-single");
 });
 
-test("backoffice multiple extended dropdown updates its value when selection changes", async ({ page }) => {
+test("backoffice multiple extended dropdown updates its value when selection changes", async ({ page }, testInfo) => {
     await loginAndOpenHome(page);
 
     const multipleWrapper = page
@@ -61,4 +93,8 @@ test("backoffice multiple extended dropdown updates its value when selection cha
 
     await expect(multipleWrapper).toHaveJSProperty("value", ["Mars", "Jupiter"]);
     await expect(multipleSelect.locator("option:checked")).toHaveText(["Mars", "Jupiter"]);
+
+    await multipleWrapper.scrollIntoViewIfNeeded();
+    await captureElementScreenshot(multipleWrapper, testInfo, "extended-dropdown-multiple-updated");
+    await capturePageScreenshot(page, testInfo, "backoffice-multiple-updated");
 });

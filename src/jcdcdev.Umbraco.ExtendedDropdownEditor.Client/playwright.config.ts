@@ -5,6 +5,7 @@ const baseURL = "http://127.0.0.1:54813";
 export default defineConfig({
     testDir: "./tests",
     testMatch: "**/*.integration.spec.ts",
+    outputDir: "./test-results",
     timeout: 90_000,
     expect: { timeout: 15_000 },
     fullyParallel: false,
@@ -16,6 +17,7 @@ export default defineConfig({
         baseURL,
         headless: true,
         viewport: { width: 1600, height: 1100 },
+        screenshot: "only-on-failure",
         trace: "retain-on-failure"
     },
     projects: [
