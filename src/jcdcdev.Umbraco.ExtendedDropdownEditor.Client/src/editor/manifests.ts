@@ -1,15 +1,18 @@
-﻿import { ManifestPropertyEditorUi } from "@umbraco-cms/backoffice/property-editor";
+﻿import type { ManifestPropertyEditorUi } from "@umbraco-cms/backoffice/property-editor";
+import { UmbPropertyEditorUiExtendedDropdownElement } from "./extended-dropdown.element.ts";
 
 const man: ManifestPropertyEditorUi =
 {
     type: "propertyEditorUi",
     alias: "jcdcdev.Umbraco.PropertyEditorUi.ExtendedDropdown",
     name: "Extended Dropdown Editor",
+    element: UmbPropertyEditorUiExtendedDropdownElement,
     meta: {
         label: "Extended Dropdown",
         icon: "icon-list",
         group: "pickers",
         propertyEditorSchemaAlias: "jcdcdev.Umbraco.ExtendedDropdown",
+        supportsReadOnly: true,
         settings: {
             properties: [
                 {

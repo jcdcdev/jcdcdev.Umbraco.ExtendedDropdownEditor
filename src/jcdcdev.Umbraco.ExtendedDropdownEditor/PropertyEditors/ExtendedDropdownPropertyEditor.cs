@@ -1,7 +1,6 @@
 using jcdcdev.Umbraco.ExtendedDropdownEditor.Core;
 using Umbraco.Cms.Core.IO;
 using Umbraco.Cms.Core.PropertyEditors;
-using Umbraco.Cms.Core.Serialization;
 
 namespace jcdcdev.Umbraco.ExtendedDropdownEditor.PropertyEditors;
 
@@ -11,15 +10,11 @@ namespace jcdcdev.Umbraco.ExtendedDropdownEditor.PropertyEditors;
     ValueEditorIsReusable = true)]
 public class ExtendedDropdownPropertyEditor(
     IDataValueEditorFactory dataValueEditorFactory,
-    IIOHelper ioHelper,
-    IConfigurationEditorJsonSerializer configurationEditorJsonSerializer)
-    : DropDownFlexiblePropertyEditor(dataValueEditorFactory, ioHelper, configurationEditorJsonSerializer)
+    IIOHelper ioHelper)
+    : DropDownPropertyEditorBase(dataValueEditorFactory)
 {
     private readonly IIOHelper _ioHelper = ioHelper;
 
-    protected override IConfigurationEditor CreateConfigurationEditor()
-    {
-        var config = new ExtendedDropdownConfigurationEditor(_ioHelper);
-        return config;
-    }
+    protected override IConfigurationEditor CreateConfigurationEditor() =>
+        new ExtendedDropdownConfigurationEditor(_ioHelper);
 }

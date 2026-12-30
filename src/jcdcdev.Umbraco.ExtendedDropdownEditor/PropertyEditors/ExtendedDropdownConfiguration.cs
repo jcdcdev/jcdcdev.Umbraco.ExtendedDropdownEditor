@@ -6,8 +6,12 @@ using Umbraco.Extensions;
 
 namespace jcdcdev.Umbraco.ExtendedDropdownEditor.PropertyEditors;
 
-public class ExtendedDropdownConfiguration : DropDownFlexibleConfiguration
+public class ExtendedDropdownConfiguration : ValueListConfiguration
 {
+    [ConfigurationField("multiple")]
+    [JsonPropertyName("multiple")]
+    public bool Multiple { get; set; }
+
     [ConfigurationField("file")]
     [JsonPropertyName("file")]
     public List<string> File { get; set; } = [];

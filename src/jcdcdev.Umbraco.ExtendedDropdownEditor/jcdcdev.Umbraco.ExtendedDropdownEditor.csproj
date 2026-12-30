@@ -23,6 +23,10 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <InternalsVisibleTo Include="jcdcdev.Umbraco.ExtendedDropdownEditor.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
         <PackageReference Include="Umbraco.Cms.Api.Common" Version="[19.0.0,20.0.0)" />
         <PackageReference Include="Umbraco.Cms.Api.Management" Version="[19.0.0,20.0.0)" />
         <PackageReference Include="Umbraco.Cms.Core" Version="[19.0.0,20.0.0)" />
