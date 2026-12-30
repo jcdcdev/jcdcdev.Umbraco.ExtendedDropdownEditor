@@ -7,6 +7,7 @@
 		"dev": "vite build --watch --emptyOutDir",
 		"build": "tsc && vite build --emptyOutDir",
 		"test": "node --test tests/native-dropdown.test.ts",
+		"test:ci": "npm test && npm run test:integration",
 		"preview": "vite preview",
 		"test:integration": "playwright test --config=playwright.config.ts"
 	},
