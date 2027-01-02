@@ -12,5 +12,8 @@ public static class UmbracoBuilderExtensions
         builder.AddNotificationAsyncHandler<DataTypeSavingNotification, ExtendedDropDownEditorDataTypeSaveNotificationHandler>();
         builder.Services.AddSingleton<IPackageManifestReader, PackageManifestReader>();
         builder.Services.AddSingleton<IExtendedDropdownEditorService, ExtendedDropdownEditorService>();
+        builder.Services.AddHttpClient(ExtendedDropdownEditorService.InternalHttpClientName);
+        builder.Services.AddHttpClient(ExtendedDropdownEditorService.ExternalHttpClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => OutboundHttpHandler.Create());
     }
 }

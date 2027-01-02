@@ -1,18 +1,22 @@
 {
 	"name": "extended-dropdown-editor",
 	"private": true,
-	"version": "18.0.0",
+	"version": "19.0.0",
 	"type": "module",
 	"scripts": {
 		"dev": "vite build --watch --emptyOutDir",
 		"build": "tsc && vite build --emptyOutDir",
-		"preview": "vite preview"
+		"test": "node --test tests/native-dropdown.test.ts",
+		"test:ci": "npm test && npm run test:integration",
+		"preview": "vite preview",
+		"test:integration": "playwright test --config=playwright.config.ts"
 	},
 	"dependencies": {
 		"lit": "^3.3.3"
 	},
 	"devDependencies": {
-		"@umbraco-cms/backoffice": "^18.0.0",
+		"@playwright/test": "^1.66.0",
+		"@umbraco-cms/backoffice": "^19.0.0",
 		"typescript": "^6.0.3",
 		"vite": "^8.1.0"
 	},

@@ -1,11 +1,15 @@
 ﻿using jcdcdev.Umbraco.ExtendedDropdownEditor.PropertyEditors;
+using Microsoft.Extensions.Logging;
 using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Notifications;
 using Umbraco.Extensions;
 
 namespace jcdcdev.Umbraco.ExtendedDropdownEditor.Core;
 
-public class ExtendedDropDownEditorDataTypeSaveNotificationHandler(IExtendedDropdownEditorService service) : INotificationAsyncHandler<DataTypeSavingNotification>
+public class ExtendedDropDownEditorDataTypeSaveNotificationHandler(
+    IExtendedDropdownEditorService service,
+    ILogger<ExtendedDropDownEditorDataTypeSaveNotificationHandler> logger)
+    : INotificationAsyncHandler<DataTypeSavingNotification>
 {
     public async Task HandleAsync(DataTypeSavingNotification notification, CancellationToken cancellationToken)
     {
@@ -22,13 +26,24 @@ public class ExtendedDropDownEditorDataTypeSaveNotificationHandler(IExtendedDrop
                 continue;
             }
 
-            var items = await service.GetItems(config);
-            if (dataType.ConfigurationData.ContainsKey("items"))
+            try
             {
-                dataType.ConfigurationData.Remove("items");
+                var items = await service.GetItems(config, cancellationToken);
+                dataType.ConfigurationData["items"] = items;
             }
-
-            dataType.ConfigurationData.Add("items", items);
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(
+                    exception,
+                    "Failed to load items for Extended Dropdown data type {DataTypeName} ({DataTypeId}).",
+                    dataType.Name,
+                    dataType.Id);
+                dataType.ConfigurationData.TryAdd("items", new List<string>());
+            }
         }
     }
 }
